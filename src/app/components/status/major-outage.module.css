@@ -1,0 +1,300 @@
+.outage {
+  --red: #ff2d2d;
+  --red-deep: #3a0507;
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(255, 45, 45, 0.35), transparent 60%),
+    radial-gradient(ellipse at 50% -20%, rgba(255, 138, 0, 0.18), transparent 55%),
+    #0b0203;
+  border-bottom: 1px solid rgba(255, 45, 45, 0.4);
+}
+
+/* ---------- Fond animé ---------- */
+
+.blobs span {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  mix-blend-mode: screen;
+  z-index: -2;
+}
+
+.blobs span:nth-child(1) {
+  width: 55vw; height: 55vw;
+  top: -20%; left: -15%;
+  background: radial-gradient(circle, rgba(255, 30, 30, 0.55), transparent 70%);
+  animation: float1 14s ease-in-out infinite;
+}
+
+.blobs span:nth-child(2) {
+  width: 60vw; height: 60vw;
+  bottom: -30%; right: -20%;
+  background: radial-gradient(circle, rgba(255, 110, 0, 0.4), transparent 70%);
+  animation: float2 18s ease-in-out infinite;
+}
+
+.blobs span:nth-child(3) {
+  width: 40vw; height: 40vw;
+  top: 30%; left: 35%;
+  background: radial-gradient(circle, rgba(180, 0, 20, 0.5), transparent 70%);
+  animation: float3 11s ease-in-out infinite;
+}
+
+@keyframes float1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(25%, 15%) scale(1.15); }
+}
+
+@keyframes float2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-20%, -15%) scale(0.9); }
+}
+
+@keyframes float3 {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.7; }
+  50% { transform: translate(-10%, 10%) scale(1.2); opacity: 1; }
+}
+
+/* Faisceau de gyrophare */
+.beacon {
+  position: absolute;
+  inset: -50%;
+  z-index: -1;
+  background: conic-gradient(from 0deg, transparent 0deg, rgba(255, 45, 45, 0.18) 20deg, transparent 50deg, transparent 180deg, rgba(255, 45, 45, 0.12) 200deg, transparent 230deg);
+  animation: spin 4s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+.scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.25) 0 1px, transparent 1px 4px);
+}
+
+/* ---------- Bandeau défilant ---------- */
+
+.ticker {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  background: var(--red);
+  color: #0b0203;
+  font-weight: 800;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  padding: 6px 0;
+  z-index: 1;
+}
+
+.tickerTrack {
+  display: flex;
+  gap: 48px;
+  width: max-content;
+  animation: marquee 30s linear infinite;
+  white-space: nowrap;
+}
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- Contenu ---------- */
+
+.content {
+  position: relative;
+  max-width: 760px;
+  padding: 120px 24px 80px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.siren {
+  color: var(--red);
+  filter: drop-shadow(0 0 18px rgba(255, 45, 45, 0.9));
+  animation: siren 1s steps(2, jump-none) infinite;
+}
+
+@keyframes siren {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0.35; transform: scale(0.94); }
+}
+
+.kicker {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  color: #ffb3b3;
+  font-weight: 700;
+}
+
+.title {
+  position: relative;
+  font-size: clamp(3rem, 11vw, 7rem);
+  line-height: 0.95;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-shadow:
+    0 0 24px rgba(255, 45, 45, 0.8),
+    0 0 80px rgba(255, 45, 45, 0.5);
+  animation: flicker 5s infinite;
+}
+
+/* Décalage chromatique façon glitch */
+.title::before,
+.title::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.title::before {
+  color: #ff2d2d;
+  transform: translate(-3px, 0);
+  mix-blend-mode: screen;
+  clip-path: inset(0 0 55% 0);
+  animation: glitch 3s infinite steps(1);
+}
+
+.title::after {
+  color: #ff8a00;
+  transform: translate(3px, 0);
+  mix-blend-mode: screen;
+  clip-path: inset(55% 0 0 0);
+  animation: glitch 2.3s infinite reverse steps(1);
+}
+
+@keyframes glitch {
+  0%, 86%, 100% { transform: translate(0, 0); opacity: 0; }
+  88% { transform: translate(-6px, 1px); opacity: 1; }
+  92% { transform: translate(5px, -2px); opacity: 1; }
+  96% { transform: translate(-2px, 0); opacity: 1; }
+}
+
+@keyframes flicker {
+  0%, 18%, 22%, 62%, 64%, 100% { opacity: 1; }
+  20%, 63% { opacity: 0.55; }
+}
+
+.lead {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: #ffdcdc;
+  max-width: 560px;
+}
+
+.lead strong {
+  color: #fff;
+}
+
+.counter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 28px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 45, 45, 0.5);
+  background: rgba(20, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 40px rgba(255, 45, 45, 0.25) inset;
+}
+
+.counter span {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: #ffb3b3;
+}
+
+.counter strong {
+  font-size: 1.9rem;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.update {
+  text-align: left;
+  border-left: 3px solid var(--red);
+  background: rgba(20, 0, 0, 0.5);
+  padding: 12px 16px;
+  border-radius: 0 10px 10px 0;
+  max-width: 560px;
+  width: 100%;
+}
+
+.update span {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #ffb3b3;
+}
+
+.update p {
+  margin-top: 6px;
+  color: #fff;
+  white-space: pre-line;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.discord,
+.scroll {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.65rem 1.2rem;
+  border-radius: 999px;
+  font-weight: 700;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.discord {
+  background: #fff;
+  color: #0b0203;
+}
+
+.scroll {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+}
+
+.discord:hover,
+.scroll:hover {
+  transform: translateY(-2px);
+}

@@ -1,0 +1,7 @@
+// Copier en public/config.js pour le développement local.
+// En production, ce fichier est généré par docker-entrypoint.sh.
+window.__CONFIG__ = {
+  BASE_URL: "http://localhost:3000",
+  AUTH_URL: "http://localhost:3005",
+  AUTH_API_URL: "http://localhost:8080",
+};

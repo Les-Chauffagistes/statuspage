@@ -1,69 +1,107 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import Link from "next/link";
+import { AutoRefresh } from "./components/status/AutoRefresh";
+import { ComponentGroups } from "./components/status/ComponentGroups";
+import { IncidentCard } from "./components/status/IncidentCard";
+import { MaintenanceCard } from "./components/status/MaintenanceCard";
+import { MajorOutage } from "./components/status/MajorOutage";
+import { OverallBanner } from "./components/status/OverallBanner";
+import styles from "./components/status/status.module.css";
+import { formatRelative } from "@/lib/format";
+import { getRecentResolvedIncidents } from "@/server/incidents";
+import { getStatusView } from "@/server/status";
+
+const RECENT_DAYS = 7;
 
 export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    return (
+        <Suspense fallback={<HomeSkeleton />}>
+            <StatusPage />
+        </Suspense>
+    );
+}
+
+function HomeSkeleton() {
+    return (
+        <div className="page" aria-busy>
+            <div className={styles.skeleton} style={{ height: 90 }} />
+            <div className={styles.skeleton} style={{ height: 320 }} />
+            <div className={styles.skeleton} style={{ height: 420 }} />
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+    );
+}
+
+async function StatusPage() {
+    await connection();
+    const now = new Date();
+    const [view, recent] = await Promise.all([
+        getStatusView(now),
+        getRecentResolvedIncidents(RECENT_DAYS, now),
+    ]);
+
+    const subtitle = view.fetchedAt === null
+        ? "Données de supervision momentanément indisponibles"
+        : `Vérifié ${formatRelative(view.fetchedAt, now.getTime())}${view.stale ? " · actualisation en cours" : ""}`;
+
+    // Message affiché en plein écran : priorité à l'incident qui concerne un composant critique en panne.
+    const criticalIds = new Set(view.critical.map(c => c.id));
+    const outageIncident = view.openIncidents.find(i => i.components.some(id => criticalIds.has(id))) ?? view.openIncidents[0];
+    const latestOpenUpdate = outageIncident?.updates[0]?.message;
+
+    return (
+        <>
+            <AutoRefresh />
+            {view.critical.length > 0 && (
+                <MajorOutage
+                    componentNames={view.critical.map(c => c.name)}
+                    since={view.critical[0].downSince}
+                    latestUpdate={latestOpenUpdate}
+                />
+            )}
+
+            <div className="page">
+                <OverallBanner status={view.overall} subtitle={subtitle} />
+
+                {view.openIncidents.length > 0 && (
+                    <section>
+                        <h2 className="section-title">Incidents en cours</h2>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                            {view.openIncidents.map(i => <IncidentCard key={i.id} incident={i} names={view.names} maxUpdates={3} />)}
+                        </div>
+                    </section>
+                )}
+
+                {view.maintenances.length > 0 && (
+                    <section>
+                        <h2 className="section-title">Maintenances planifiées</h2>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                            {view.maintenances.map(m => <MaintenanceCard key={m.id} maintenance={m} names={view.names} now={now} />)}
+                        </div>
+                    </section>
+                )}
+
+                <section id="services" style={{ display: "flex", flexDirection: "column", gap: 16, scrollMarginTop: 90 }}>
+                    <h2 className="section-title" style={{ marginBottom: 0 }}>Services</h2>
+                    {view.groups.length > 0
+                        ? <ComponentGroups groups={view.groups} />
+                        : <p className={`card ${styles.empty}`}>L&apos;état des services ne peut pas être affiché pour le moment.</p>}
+                </section>
+
+                <section>
+                    <h2 className="section-title">Incidents des {RECENT_DAYS} derniers jours</h2>
+                    {recent.length > 0 ? (
+                        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                            {recent.map(i => <IncidentCard key={i.id} incident={i} names={view.names} maxUpdates={1} />)}
+                        </div>
+                    ) : (
+                        <p className={`card ${styles.empty}`}>Aucun incident signalé.</p>
+                    )}
+                    <p className="small" style={{ marginTop: 12 }}>
+                        <Link href="/incidents" className="link">Historique complet des incidents →</Link>
+                    </p>
+                </section>
+            </div>
+        </>
+    );
 }
