@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# prisma
+/src/generated/
+
+# config runtime injectée par docker-entrypoint.sh
+/public/config.js
