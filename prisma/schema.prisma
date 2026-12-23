@@ -1,0 +1,70 @@
+generator client {
+  provider      = "prisma-client"
+  output        = "../src/generated/prisma"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum IncidentStatus {
+  INVESTIGATING
+  IDENTIFIED
+  MONITORING
+  RESOLVED
+}
+
+enum IncidentImpact {
+  MINOR
+  MAJOR
+  CRITICAL
+}
+
+/// Incident déclaré par un admin. `components` référence les ids de
+/// src/lib/status/components.ts (config codée en dur, pas de FK).
+model Incident {
+  id         Int              @id @default(autoincrement())
+  title      String
+  impact     IncidentImpact
+  status     IncidentStatus   @default(INVESTIGATING)
+  components String[]
+  createdBy  Int
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  resolvedAt DateTime?
+  updates    IncidentUpdate[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model IncidentUpdate {
+  id         Int            @id @default(autoincrement())
+  incidentId Int
+  incident   Incident       @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  status     IncidentStatus
+  message    String
+  authorId   Int
+  authorName String?
+  createdAt  DateTime       @default(now())
+
+  @@index([incidentId, createdAt])
+}
+
+/// Maintenance planifiée. Son état (à venir / en cours / terminée) se déduit
+/// des dates ; `cancelledAt` l'annule.
+model Maintenance {
+  id             Int       @id @default(autoincrement())
+  title          String
+  description    String
+  components     String[]
+  scheduledStart DateTime
+  scheduledEnd   DateTime
+  cancelledAt    DateTime?
+  createdBy      Int
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([scheduledStart, scheduledEnd])
+}

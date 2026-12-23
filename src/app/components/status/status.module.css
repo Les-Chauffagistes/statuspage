@@ -1,0 +1,432 @@
+/* ---------------- Couleurs par statut ---------------- */
+
+.operational { --c: var(--status-operational); }
+.minor { --c: var(--status-minor); }
+.degraded { --c: var(--status-degraded); }
+.down { --c: var(--status-down); }
+.maintenance { --c: var(--status-maintenance); }
+.unknown { --c: var(--status-unknown); }
+.nodata { --c: var(--status-nodata); }
+.partial_outage { --c: var(--status-down); }
+.major_outage { --c: var(--status-down); }
+
+/* ---------------- Bannière globale ---------------- */
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 24px;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--c) 22%, transparent), transparent 60%),
+    var(--bg-alt);
+}
+
+.banner h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.banner p {
+  margin-top: 4px;
+}
+
+.bannerIcon {
+  color: var(--c);
+  flex-shrink: 0;
+}
+
+/* ---------------- Pastilles ---------------- */
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 20%, transparent);
+}
+
+.dot.pulse {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 25%, transparent); }
+  50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--c) 0%, transparent); }
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--c);
+  white-space: nowrap;
+}
+
+/* ---------------- Groupes et composants ---------------- */
+
+.group {
+  overflow: hidden;
+}
+
+.groupHeader {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-color);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.component {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.component + .component {
+  border-top: 1px solid var(--border-color);
+}
+
+.componentLink {
+  gap: 8px;
+  padding: 14px 20px;
+  transition: background 0.15s;
+}
+
+.componentLink:hover,
+.componentLink:focus-visible {
+  background: var(--bg-soft);
+}
+
+.componentLink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.componentRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chevron {
+  color: var(--text-muted);
+  transition: transform 0.15s, color 0.15s;
+}
+
+.componentLink:hover .chevron {
+  color: var(--text-main);
+  transform: translateX(2px);
+}
+
+.ratio {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.componentHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.componentName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.description {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: -6px;
+}
+
+/* ---------------- Historique ---------------- */
+
+.bars {
+  display: flex;
+  gap: 2px;
+  height: 34px;
+  align-items: stretch;
+}
+
+.bar {
+  flex: 1;
+  min-width: 2px;
+  border-radius: 2px;
+  background: var(--c);
+  border: none;
+  padding: 0;
+  cursor: default;
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.bars:not(.compact):hover .bar {
+  opacity: 0.55;
+}
+
+.bars.compact {
+  height: 22px;
+}
+
+.bars:not(.compact) .bar:hover,
+.bars .bar.active {
+  opacity: 1;
+  transform: scaleY(1.12);
+}
+
+.barsLegend {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  gap: 12px;
+}
+
+.barsLegend .line {
+  flex: 1;
+  height: 1px;
+  background: var(--border-color);
+}
+
+.tooltip {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  background: var(--bg-soft);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tooltip strong {
+  color: var(--text-main);
+}
+
+/* Moins de barres sur mobile : seuls les 30 derniers jours sont affichés */
+@media (max-width: 640px) {
+  .bar:nth-child(-n + 60) {
+    display: none;
+  }
+
+  .legendLong {
+    display: none;
+  }
+}
+
+@media (min-width: 641px) {
+  .legendShort {
+    display: none;
+  }
+}
+
+/* ---------------- Détail d'un cluster ---------------- */
+
+.instances {
+  font-size: 0.85rem;
+}
+
+.instances summary {
+  cursor: pointer;
+  color: var(--text-muted);
+  user-select: none;
+  width: fit-content;
+}
+
+.instances summary:hover {
+  color: var(--text-main);
+}
+
+.instanceGrid {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.instance {
+  background: var(--bg-soft);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.instance h4 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.memberName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------------- Incidents / maintenances ---------------- */
+
+.event {
+  padding: 18px 20px;
+  border-left: 4px solid var(--c);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.eventHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.eventHead h3 {
+  font-size: 1.05rem;
+}
+
+.eventHead h3 a:hover {
+  color: var(--accent);
+}
+
+.tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+/* Chronologie : une colonne, un fil vertical qui relie les mises à jour */
+.updates {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.update {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 20px;
+}
+
+/* Pastille */
+.update::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.4em;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 3px var(--bg-alt);
+}
+
+/* Fil vers la mise à jour suivante */
+.update:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: calc(0.4em + 12px);
+  bottom: -14px;
+  width: 1px;
+  background: var(--border-color);
+}
+
+/* Seule la mise à jour la plus récente porte la couleur de l'incident */
+.update:not(:first-child)::before {
+  background: var(--border-color);
+}
+
+.updateHead {
+  display: flex;
+  align-items: baseline;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+}
+
+.updateStatus {
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.updateMeta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ratios {
+  display: flex;
+  gap: 6px 14px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+
+.ratios strong {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.empty {
+  padding: 18px 20px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.skeleton {
+  height: 120px;
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--bg-alt), var(--bg-soft), var(--bg-alt));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}

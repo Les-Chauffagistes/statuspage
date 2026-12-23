@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [ "**" ]
+    tags: [ "v*.*.*" ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    uses: les-chauffagistes/deploy/.github/workflows/test-node.yml@124ead24bec24d7f371115b1a6b14edd20ad591f
+    secrets: inherit
+
+  build-app:
+    needs: test
+    uses: les-chauffagistes/deploy/.github/workflows/build.yml@38d60e1136194e4cc255f78f6c51e486ca77e4cf
+    with:
+      service-name: statuspage
+      build-target: runner
+    secrets: inherit
